@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auditoría Ross-Heideck | Método Científico de Depreciación</title>
+<style>
+:root {
+    --primary: #0f172a;
+    --secondary: #1e293b;
+    --accent: #0ea5e9;
+    --accent-hover: #0284c7;
+    --text-dark: #334155;
+    --text-light: #f8fafc;
+    --light-bg: #f1f5f9;
+    --white: #ffffff;
+    --border: #e2e8f0;
+    --success: #16a34a;
+    --danger: #dc2626;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: var(--text-dark); background-color: var(--white); line-height: 1.6; }
+.container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+header { background-color: var(--primary); border-bottom: 1px solid var(--secondary); padding: 15px 0; position: sticky; top: 0; z-index: 50; }
+.header-flex { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+.logo-placeholder { font-weight: bold; font-size: 1.2rem; color: var(--text-light); text-decoration: none; display: flex; align-items: center; gap: 10px; }
+.logo-accent { color: var(--accent); }
+nav.mainnav { display: flex; gap: 20px; flex-wrap: wrap; }
+nav.mainnav a { color: #cbd5e1; text-decoration: none; font-size: 0.9rem; }
+nav.mainnav a:hover { color: var(--accent); }
+.hero { background: linear-gradient(135deg, var(--primary) 0%, #1e1b4b 100%); color: var(--text-light); padding: 80px 0 60px 0; text-align: center; }
+.hero h1 { font-size: 2.5rem; font-weight: 800; line-height: 1.2; margin-bottom: 20px; max-width: 900px; margin-left: auto; margin-right: auto; }
+.hero h1 span { color: var(--accent); }
+.hero p { font-size: 1.1rem; max-width: 700px; margin: 0 auto 35px auto; color: #cbd5e1; }
+.hero-badges { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-bottom: 30px; }
+.badge { background: rgba(14,165,233,0.15); border: 1px solid rgba(14,165,233,0.4); color: #7dd3fc; padding: 6px 14px; border-radius: 999px; font-size: 0.8rem; }
+.btn { display: inline-block; background-color: var(--accent); color: var(--text-light); padding: 15px 35px; border-radius: 8px; font-weight: bold; text-decoration: none; transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(14,165,233,0.4); border: none; cursor: pointer; font-size: 1rem; }
+.btn:hover { background-color: var(--accent-hover); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(14,165,233,0.6); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+section { padding: 80px 0; }
+.section-title { text-align: center; font-size: 2rem; font-weight: 700; color: var(--primary); margin-bottom: 10px; }
+.section-sub { text-align: center; color: #64748b; max-width: 680px; margin: 0 auto 50px auto; font-size: 1rem; }
+.grid-desafios { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; }
+.card-desafio { background-color: var(--light-bg); border: 1px solid var(--border); padding: 30px; border-radius: 12px; transition: transform 0.3s ease; }
+.card-desafio:hover { transform: translateY(-5px); }
+.card-desafio h3 { font-size: 1.2rem; color: var(--primary); margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
+.card-icon { color: var(--accent); font-weight: bold; }
+.card-desafio p { font-size: 0.95rem; color: #475569; }
+.interactive-quiz-section { background-color: var(--light-bg); }
+.quiz-container { background-color: var(--white); border-radius: 16px; border: 1px solid var(--border); box-shadow: 0 10px 30px rgba(0,0,0,0.05); max-width: 800px; margin: 0 auto; padding: 40px; }
+.quiz-header { border-bottom: 2px solid var(--light-bg); padding-bottom: 20px; margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; }
+.quiz-progress { background-color: #e2e8f0; border-radius: 9999px; height: 8px; width: 150px; overflow: hidden; }
+.quiz-progress-bar { background-color: var(--accent); height: 100%; width: 0%; transition: width 0.4s ease; }
+.question-box h3 { font-size: 1.25rem; color: var(--primary); margin-bottom: 25px; }
+.option-item { display: block; border: 1px solid var(--border); border-radius: 8px; padding: 15px 20px; margin-bottom: 15px; cursor: pointer; transition: all 0.2s ease; }
+.option-item:hover { border-color: var(--accent); background-color: rgba(14,165,233,0.05); }
+.option-item.selected { border-color: var(--accent); background-color: rgba(14,165,233,0.08); }
+.option-item.correct { border-color: var(--success); background-color: rgba(22,163,74,0.08); }
+.option-item.incorrect { border-color: var(--danger); background-color: rgba(220,38,38,0.08); }
+.option-item input { margin-right: 12px; }
+.feedback-msg { margin-top: 10px; margin-bottom: 20px; font-weight: 600; font-size: 0.9rem; display: none; padding: 12px 15px; border-radius: 8px; }
+.feedback-msg.correct { display: block; color: var(--success); background: rgba(22,163,74,0.08); }
+.feedback-msg.incorrect { display: block; color: var(--danger); background: rgba(220,38,38,0.08); }
+.quiz-footer { margin-top: 30px; display: flex; justify-content: space-between; }
+.btn-secondary { background: none; border: 1px solid var(--border); color: var(--text-dark); padding: 12px 25px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 1rem; }
+.btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+.results-box { text-align: center; }
+.results-box .score { font-size: 3rem; font-weight: 800; color: var(--accent); margin: 20px 0 10px 0; }
+.results-box p.result-label { color: #475569; margin-bottom: 30px; }
+.rigor-flex { display: flex; align-items: center; gap: 50px; flex-wrap: wrap; }
+.rigor-text { flex: 1; min-width: 300px; }
+.rigor-text h2 { font-size: 1.8rem; color: var(--primary); margin-bottom: 20px; }
+.rigor-text p { margin-bottom: 18px; color: #475569; }
+.rigor-math { background-color: var(--light-bg); border-left: 4px solid var(--accent); padding: 18px 20px; border-radius: 0 8px 8px 0; font-family: 'Courier New', Courier, monospace; font-weight: bold; font-size: 1.05rem; margin: 20px 0; }
+.rigor-visual { flex: 1; min-width: 320px; background: var(--primary); color: var(--text-light); border-radius: 16px; padding: 30px; text-align: center; box-shadow: 0 20px 40px rgba(15,23,42,0.15); }
+.rigor-visual h3 { margin-bottom: 15px; }
+.rigor-visual svg { width: 100%; height: auto; display: block; margin: 0 auto; }
+.rigor-visual p { font-size: 0.9rem; color: #94a3b8; margin-top: 10px; }
+.cycloid-controls { display: flex; justify-content: center; gap: 10px; margin-top: 15px; }
+.cycloid-controls button { background: rgba(14,165,233,0.15); border: 1px solid var(--accent); color: var(--text-light); padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; font-weight: 600; }
+.cycloid-controls button:hover { background: rgba(14,165,233,0.3); }
+.derivation { background-color: var(--light-bg); }
+.deriv-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 40px; align-items: start; }
+.deriv-card { background: var(--white); border: 1px solid var(--border); border-radius: 14px; padding: 30px; }
+.deriv-card h4 { color: var(--primary); margin-bottom: 18px; font-size: 1.1rem; }
+.deriv-formula { font-family: 'Courier New', Courier, monospace; background: var(--primary); color: #7dd3fc; padding: 14px 16px; border-radius: 8px; margin-bottom: 12px; font-size: 0.95rem; overflow-x: auto; }
+.deriv-formula .accent-final { color: #fde68a; font-weight: bold; }
+.deriv-note { font-size: 0.85rem; color: #64748b; margin-top: 15px; }
+.mini-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.85rem; }
+.mini-table th, .mini-table td { border: 1px solid var(--border); padding: 6px 10px; text-align: center; }
+.mini-table th { background: var(--primary); color: var(--text-light); }
+.mini-table tr:nth-child(even) { background: var(--light-bg); }
+.calc-section { background-color: var(--white); }
+.calc-box { max-width: 700px; margin: 0 auto; background: var(--light-bg); border: 1px solid var(--border); border-radius: 16px; padding: 40px; }
+.calc-row { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 20px; }
+.calc-field { flex: 1; min-width: 220px; }
+.calc-field label { display: block; font-weight: 600; color: var(--primary); margin-bottom: 8px; font-size: 0.9rem; }
+.calc-field select, .calc-field input[type="range"] { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); font-size: 1rem; background: var(--white); }
+.calc-field .range-value { text-align: center; font-weight: 700; color: var(--accent); margin-top: 6px; }
+.calc-result { margin-top: 25px; background: var(--primary); color: var(--text-light); border-radius: 12px; padding: 25px; text-align: center; }
+.calc-result .calc-percent { font-size: 2.5rem; font-weight: 800; color: var(--accent); }
+.calc-result .calc-label { font-size: 0.85rem; color: #94a3b8; margin-top: 6px; }
+.capture { background-color: var(--primary); color: var(--text-light); text-align: center; }
+.btn-paypal { background-color: #ffc439; color: #003087; box-shadow: 0 4px 15px rgba(255,196,57,0.35); }
+.btn-paypal:hover { background-color: #ffb703; color: #003087; box-shadow: 0 6px 20px rgba(255,196,57,0.55); }
+.nav-tag-donate { display: inline-flex; align-items: center; gap: 6px; background-color: #ffc439; color: #003087; text-decoration: none; font-size: 0.8rem; font-weight: 700; padding: 6px 12px; border-radius: 20px; transition: all 0.2s ease; }
+.nav-tag-donate:hover { background-color: #ffb703; transform: translateY(-1px); }
+.capture-box { max-width: 600px; margin: 0 auto; }
+.capture h2 { font-size: 2rem; margin-bottom: 15px; }
+.capture p { color: #cbd5e1; margin-bottom: 35px; }
+.form-flex { display: flex; gap: 10px; flex-wrap: wrap; }
+.form-flex input[type="email"] { flex: 1; min-width: 250px; padding: 15px 20px; border-radius: 8px; border: none; outline: none; font-size: 1rem; }
+footer { background-color: #0b0f19; color: #64748b; padding: 40px 0; border-top: 1px solid #1e293b; font-size: 0.9rem; }
+.footer-flex { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px; }
+@media (max-width: 900px) { .deriv-grid { grid-template-columns: 1fr; } }
+@media (max-width: 768px) {
+    .hero h1 { font-size: 1.7rem; }
+    .rigor-flex { flex-direction: column; }
+    .form-flex { flex-direction: column; }
+    .form-flex input[type="email"], .form-flex .btn { width: 100%; }
+    .quiz-container { padding: 20px; }
+    nav.mainnav { display: none; }
+}
+</style>
+</head>
+<body>
+
+<header>
+    <div class="container header-flex">
+        <a href="#" class="logo-placeholder"><span class="logo-accent">■</span> Valuador Inteligente</a>
+        <nav class="mainnav">
+            <a href="#test">Cuestionario</a>
+            <a href="#derivacion">Derivación</a>
+            <a href="#cicloide">Cicloide</a>
+            <a href="#calculadora">Calculadora Tabla 51</a>
+            <a href="https://paypal.me/spilimcurso" target="_blank" rel="noopener noreferrer" class="nav-tag-donate">☕ Donar</a>
+        </nav>
+        <span style="color:#64748b; font-size:0.85rem;">Prof. Miguel Camacaro Pérez</span>
+    </div>
+</header>
+
+<section class="hero">
+    <div class="container">
+        <div class="hero-badges">
+            <span class="badge">Basado en Erich Heideck, 1935</span>
+            <span class="badge">Método Ross-Heideck corregido</span>
+        </div>
+        <h1>¿Estás aplicando correctamente el método <span>Ross-Heideck</span>?</h1>
+        <p>Pon a prueba tus conocimientos metodológicos frente al contenido original del libro de Erich Heideck y el contenido del Decreto IGAC 0941.2026.</p>
+        <a href="#test" class="btn">Iniciar Cuestionario Gratuito</a>
+    </div>
+</section>
+
+<section class="desafio">
+    <div class="container">
+        <h2 class="section-title">Los Errores Ocultos en la Práctica Valuatoria</h2>
+        <p class="section-sub">Los mismos errores se repiten en la mayoría de los informes técnicos revisados en auditoría.</p>
+        <div class="grid-desafios">
+            <div class="card-desafio">
+                <h3><span class="card-icon">01</span> Coeficientes Imprecisos</h3>
+                <p>Uso de coeficientes impresos tradicionales de Heideck, como el <strong>2.52%</strong> para estado Bueno, ignorando que el recálculo digital exacto de la cicloide arroja matemáticamente un <strong>2.49%</strong>.</p>
+            </div>
+            <div class="card-desafio">
+                <h3><span class="card-icon">02</span> Omisión del Mercado</h3>
+                <p>Ignorar la aplicación del Factor de Comercialización (FC) para determinar el valor total del inmueble, un criterio explícito de normas líderes como la <strong>NBR 14653-2</strong>.</p>
+            </div>
+            <div class="card-desafio">
+                <h3><span class="card-icon">03</span> Fórmulas inexistentes</h3>
+                <p>Aplicación de ecuaciones de depreciación sin fundamentación bibliográfica del modelo que utiliza la formulación física de la directriz parabólica de Ross o de la cicloide de Heideck de 1935.</p>
+            </div>
+            <div class="card-desafio">
+                <h3><span class="card-icon">04</span> Modelos en Maquinaria</h3>
+                <p>Adaptar incorrectamente el modelo Ross-Heideck para construcciones para tasar activos industriales y maquinaria, cuando Heideck diseñó un riguroso procedimiento por tablas específicas.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="test" class="interactive-quiz-section">
+    <div class="container">
+        <h2 class="section-title">Test de Auditoría Técnica: Rigor Científico y Normativo</h2>
+        <p class="section-sub">10 preguntas de auditoría técnica y normativa sobre el rigor científico e histórico del método Ross-Heideck.</p>
+        <div class="quiz-container" id="quizContainer"></div>
+    </div>
+</section>
+
+<section id="derivacion" class="derivation">
+    <div class="container">
+        <h2 class="section-title">Desarrollo de la Expresión Matemática</h2>
+        <p class="section-sub">Derivación completa del modelo Ross-Heideck y la tabla de factores PlusDep por estado de conservación.</p>
+        <div class="deriv-grid">
+            <div class="deriv-card">
+                <h4>Criterio de Heideck</h4>
+                <p style="color:#475569; font-size:0.9rem; margin-bottom:16px;">El factor de depreciación por condición (c) se aplica al valor resultante de aplicar la depreciación por antigüedad al valor de la construcción nueva, es decir, el valor depreciado por condición (V<sub>D</sub>H):</p>
+                <div class="deriv-formula">V<sub>D</sub>H = V<sub>CN</sub> · (1 − α) · c</div>
+                <p style="color:#475569; font-size:0.9rem; margin-bottom:8px;">Entonces el valor de la construcción depreciada por Ross-Heideck (V<sub>ARH</sub>) es:</p>
+                <div class="deriv-formula">V<sub>RH</sub>D = V<sub>D</sub>R + V<sub>D</sub>H = V<sub>CN</sub>·α + V<sub>CN</sub>·(1 − α)·c</div>
+                <div class="deriv-formula">V<sub>RH</sub>D = V<sub>CN</sub> [α + (1 − α)·c]</div>
+                <p style="color:#475569; font-size:0.9rem; margin-bottom:8px;">Y el valor actual de la construcción obtenido con la fórmula Ross-Heideck:</p>
+                <div class="deriv-formula">V<sub>ARH</sub> = V<sub>CN</sub> − V<sub>RH</sub>D</div>
+                <div class="deriv-formula accent-final">V<sub>ARH</sub> = V<sub>CN</sub> − V<sub>CN</sub> [(α + (1 − α)·c)]</div>
+                <p class="deriv-note">V<sub>CN</sub>: valor de construcción nueva · α: depreciación por antigüedad (Ross) · c: factor de condición (Heideck)</p>
+            </div>
+            <div class="deriv-card">
+                <h4>Tabla de factor de condición (PlusDep)</h4>
+                <p style="color:#475569; font-size:0.9rem; margin-bottom:10px;">El factor c se extrae según el estado de conservación de la construcción:</p>
+                <table class="mini-table">
+                    <thead><tr><th>Estado</th><th>Condición</th><th>PlusDep (%)</th></tr></thead>
+                    <tbody>
+                        <tr><td>1</td><td>Óptimo</td><td>0,00</td></tr>
+                        <tr><td>1.5</td><td>Muy bueno</td><td>0,32</td></tr>
+                        <tr><td>2</td><td>Bueno</td><td>2,49</td></tr>
+                        <tr><td>2.5</td><td>Intermedio</td><td>8,09</td></tr>
+                        <tr><td>3</td><td>Regular</td><td>18,17</td></tr>
+                        <tr><td>3.5</td><td>Deficiente</td><td>33,09</td></tr>
+                        <tr><td>4</td><td>Malo</td><td>52,49</td></tr>
+                        <tr><td>4.5</td><td>Muy malo</td><td>75,32</td></tr>
+                        <tr><td>5</td><td>Demolición</td><td>100,00</td></tr>
+                    </tbody>
+                </table>
+                <p class="deriv-note">Los valores difieren de los del libro original de Heideck; fueron corregidos al recalcular digitalmente la cicloide propuesta.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="cicloide" class="rigor">
+    <div class="container">
+        <div class="rigor-flex">
+            <div class="rigor-text">
+                <h2>El Rigor Científico Detrás de la Cicloide</h2>
+                <p>La precisión en los avalúos inmobiliarios masivos bajo el método del costo no admite aproximaciones arbitrarias. La integración sistemática del coeficiente de desgaste parabólico de Ross con el factor cicloide de Heideck define el modelo continuo unificado de depreciación:</p>
+                <div class="rigor-math">δ = (1 − α) · c + α</div>
+                <p>La función cicloide describe la trayectoria de un punto fijo en el borde de un círculo de radio <em>r</em> que rueda sin deslizar sobre una línea recta. Con el ángulo φ en radianes:</p>
+                <div class="rigor-math">P(x, y) = P( r(φ − sen φ) ; r(1 − cos φ) )</div>
+                <p>Al aplicar el factor exacto de la cicloide del <strong>2.49%</strong> en vez de la cifra tradicional redondeada de 2.52% para un inmueble tipo, el valor recuperado por metro cuadrado cambia de <strong>$686.259,20</strong> a <strong>$686.470,40</strong> pesos. Una diferencia clave al auditar carteras completas de activos.</p>
+            </div>
+            <div class="rigor-visual">
+                <h3>Desarrollo de la Cicloide</h3>
+                <svg id="cycloidSvg" viewBox="0 0 400 170" xmlns="http://www.w3.org/2000/svg">
+                    <line x1="10" y1="140" x2="390" y2="140" stroke="#334155" stroke-width="2"/>
+                    <path id="cycloidTrace" d="" fill="none" stroke="#0ea5e9" stroke-width="2.5"/>
+                    <circle id="rollingCircle" cx="30" cy="120" r="20" fill="none" stroke="#f8fafc" stroke-width="2"/>
+                    <line id="radiusLine" x1="30" y1="120" x2="30" y2="140" stroke="#f8fafc" stroke-width="1.5" stroke-dasharray="3,3"/>
+                    <circle id="tracingPoint" cx="30" cy="140" r="4" fill="#0ea5e9"/>
+                </svg>
+                <p>La trayectoria cicloidal modela la aceleración geométrica de la depreciación física según el estado de conservación real del inmueble.</p>
+                <div class="cycloid-controls">
+                    <button id="cycloidToggle" type="button">Pausar</button>
+                    <button id="cycloidReset" type="button">Reiniciar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="calculadora" class="calc-section">
+    <div class="container">
+        <h2 class="section-title">Calculadora Tabla 51 Corregida</h2>
+        <p class="section-sub">Consulta directamente sobre los 101 valores reales de la Tabla 51 Ross-Heideck corregida (edad en % de vida útil × grado de condición).</p>
+        <div class="calc-box">
+            <div class="calc-row">
+                <div class="calc-field">
+                    <label for="calcAge">Edad en grados de condición (% de la esperanza de vida)</label>
+                    <input type="range" id="calcAge" min="0" max="100" step="1" value="14">
+                    <div class="range-value" id="calcAgeValue">14 %</div>
+                </div>
+                <div class="calc-field">
+                    <label for="calcGrade">Grado de condición</label>
+                    <select id="calcGrade">
+                        <option value="0">1 — Óptimo</option>
+                        <option value="1">1.5 — Muy bueno</option>
+                        <option value="2" selected>2 — Bueno</option>
+                        <option value="3">2.5 — Intermedio</option>
+                        <option value="4">3 — Regular</option>
+                        <option value="5">3.5 — Deficiente</option>
+                        <option value="6">4 — Malo</option>
+                        <option value="7">4.5 — Muy malo</option>
+                        <option value="8">5 — Demolición</option>
+                    </select>
+                </div>
+            </div>
+            <div class="calc-result">
+                <div class="calc-percent" id="calcResultPct">10,273 %</div>
+                <div class="calc-label" id="calcResultLabel">Reducción total de valor · Edad 14% · Grado 2 (Bueno)</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="capture">
+    <div class="container capture-box">
+        <h2>¿Te fue útil esta auditoría técnica?</h2>
+        <p>Este contenido se mantiene gratuito gracias al apoyo de peritos, auditores y académicos como tú. Si quieres respaldar la investigación y actualización continua del método Ross-Heideck, puedes hacer una donación libre.</p>
+        <a class="btn btn-paypal" href="https://paypal.me/spilimcurso" target="_blank" rel="noopener noreferrer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-3px; margin-right:8px;"><path d="M7.076 21.337H2.47a.641.641 0 0 1-.633-.74L4.944.901C5.026.382 5.474 0 5.998 0h7.46c2.57 0 4.578.543 5.69 1.81 1.01 1.15 1.304 2.42 1.012 4.287-.023.143-.047.288-.077.437-.983 5.05-4.349 6.797-8.647 6.797h-2.19a.96.96 0 0 0-.949.81l-1.02 6.463a.641.641 0 0 1-.632.54H7.076z"/><path d="M20.617 7.294c-.03-.15-.054-.294-.077-.437.512.09.998.222 1.44.406 1.297.542 2.06 1.5 2.045 3.05-.02 2.115-1.51 5.71-6.72 5.71h-1.86a.844.844 0 0 0-.834.71l-.98 6.2a.564.564 0 0 1-.556.474H8.34l.164-1.04.99-6.26a.96.96 0 0 1 .949-.81h2.19c4.298 0 7.664-1.747 8.647-6.797 0-.002.023-.146.077-.437-.003.001-.4-.19-.4-.19"/></svg>
+            Donar vía PayPal
+        </a>
+    </div>
+</section>
+
+<footer>
+    <div class="container footer-flex">
+        <div>
+            <p>© 2026 Valuador Inteligente. Basado en las investigaciones de Miguel Camacaro Ediciones y en "Die Schätzung von Grundstücken und Fabrikanlagen" de Erich Heideck (1935).</p>
+            <p style="font-size:0.75rem; margin-top:5px;">Las marcas citadas y las referencias normativas pertenecen a sus respectivos organismos públicos y académicos.</p>
+        </div>
+        <div>
+            <a href="#" style="color:#64748b; text-decoration:none; margin-left:15px;">Privacidad</a>
+            <a href="#" style="color:#64748b; text-decoration:none; margin-left:15px;">Términos Técnicos</a>
+        </div>
+    </div>
+</footer>
+
+<script>
+(function () {
+    // ---------- TABLA 51 CORREGIDA (101 filas x 9 grados de condición) ----------
+    var TABLA51 = [
+      [0.0, 0.319, 2.492, 8.092, 18.169, 33.092, 52.492, 75.319, 100.0],
+      [0.505, 0.822, 2.985, 8.556, 18.582, 33.43, 52.732, 75.443, 100.0],
+      [1.02, 1.336, 3.487, 9.029, 19.004, 33.774, 52.977, 75.571, 100.0],
+      [1.545, 1.859, 3.999, 9.512, 19.433, 34.126, 53.226, 75.7, 100.0],
+      [2.08, 2.392, 4.52, 10.004, 19.871, 34.484, 53.48, 75.832, 100.0],
+      [2.625, 2.935, 5.052, 10.505, 20.317, 34.848, 53.739, 75.967, 100.0],
+      [3.18, 3.489, 5.593, 11.015, 20.771, 35.22, 54.003, 76.104, 100.0],
+      [3.745, 4.052, 6.144, 11.534, 21.234, 35.598, 54.271, 76.243, 100.0],
+      [4.32, 4.625, 6.704, 12.062, 21.704, 35.982, 54.544, 76.385, 100.0],
+      [4.905, 5.208, 7.275, 12.6, 22.183, 36.374, 54.822, 76.529, 100.0],
+      [5.5, 5.801, 7.855, 13.147, 22.67, 36.772, 55.105, 76.676, 100.0],
+      [6.105, 6.404, 8.445, 13.703, 23.165, 37.177, 55.392, 76.826, 100.0],
+      [6.72, 7.017, 9.045, 14.268, 23.668, 37.588, 55.685, 76.977, 100.0],
+      [7.345, 7.64, 9.654, 14.843, 24.179, 38.006, 55.982, 77.132, 100.0],
+      [7.98, 8.273, 10.273, 15.426, 24.699, 38.431, 56.283, 77.288, 100.0],
+      [8.625, 8.916, 10.902, 16.019, 25.227, 38.863, 56.59, 77.448, 100.0],
+      [9.28, 9.569, 11.541, 16.621, 25.763, 39.301, 56.901, 77.609, 100.0],
+      [9.945, 10.232, 12.189, 17.232, 26.307, 39.746, 57.217, 77.773, 100.0],
+      [10.62, 10.905, 12.847, 17.853, 26.859, 40.198, 57.537, 77.94, 100.0],
+      [11.305, 11.588, 13.515, 18.482, 27.42, 40.656, 57.863, 78.109, 100.0],
+      [12.0, 12.281, 14.193, 19.121, 27.989, 41.121, 58.193, 78.281, 100.0],
+      [12.705, 12.983, 14.88, 19.769, 28.566, 41.593, 58.528, 78.455, 100.0],
+      [13.42, 13.696, 15.578, 20.426, 29.151, 42.071, 58.868, 78.631, 100.0],
+      [14.145, 14.419, 16.285, 21.092, 29.744, 42.556, 59.212, 78.81, 100.0],
+      [14.88, 15.151, 17.001, 21.768, 30.345, 43.048, 59.561, 78.991, 100.0],
+      [15.625, 15.894, 17.728, 22.453, 30.955, 43.546, 59.915, 79.175, 100.0],
+      [16.38, 16.647, 18.464, 23.147, 31.573, 44.052, 60.274, 79.362, 100.0],
+      [17.145, 17.409, 19.21, 23.85, 32.199, 44.563, 60.637, 79.55, 100.0],
+      [17.92, 18.182, 19.966, 24.562, 32.833, 45.082, 61.006, 79.742, 100.0],
+      [18.705, 18.964, 20.731, 25.283, 33.475, 45.607, 61.378, 79.935, 100.0],
+      [19.5, 19.757, 21.506, 26.014, 34.126, 46.139, 61.756, 80.132, 100.0],
+      [20.305, 20.559, 22.291, 26.754, 34.785, 46.678, 62.139, 80.33, 100.0],
+      [21.12, 21.371, 23.086, 27.503, 35.452, 47.223, 62.526, 80.531, 100.0],
+      [21.945, 22.194, 23.89, 28.261, 36.127, 47.775, 62.918, 80.735, 100.0],
+      [22.78, 23.026, 24.704, 29.029, 36.81, 48.334, 63.314, 80.941, 100.0],
+      [23.625, 23.868, 25.528, 29.805, 37.502, 48.899, 63.716, 81.15, 100.0],
+      [24.48, 24.721, 26.362, 30.591, 38.201, 49.471, 64.122, 81.361, 100.0],
+      [25.345, 25.583, 27.205, 31.386, 38.909, 50.05, 64.533, 81.574, 100.0],
+      [26.22, 26.455, 28.059, 32.19, 39.625, 50.635, 64.949, 81.79, 100.0],
+      [27.105, 27.337, 28.922, 33.004, 40.349, 51.227, 65.369, 82.009, 100.0],
+      [28.0, 28.23, 29.794, 33.826, 41.082, 51.826, 65.794, 82.23, 100.0],
+      [28.905, 29.132, 30.677, 34.658, 41.822, 52.432, 66.224, 82.453, 100.0],
+      [29.82, 30.044, 31.569, 35.499, 42.571, 53.044, 66.659, 82.679, 100.0],
+      [30.745, 30.966, 32.471, 36.349, 43.328, 53.663, 67.098, 82.907, 100.0],
+      [31.68, 31.898, 33.383, 37.208, 44.093, 54.288, 67.543, 83.138, 100.0],
+      [32.625, 32.84, 34.304, 38.077, 44.866, 54.921, 67.992, 83.371, 100.0],
+      [33.58, 33.792, 35.235, 38.955, 45.648, 55.56, 68.445, 83.607, 100.0],
+      [34.545, 34.754, 36.176, 39.842, 46.438, 56.205, 68.904, 83.845, 100.0],
+      [35.52, 35.726, 37.127, 40.738, 47.235, 56.858, 69.367, 84.086, 100.0],
+      [36.505, 36.707, 38.087, 41.643, 48.041, 57.517, 69.835, 84.329, 100.0],
+      [37.5, 37.699, 39.058, 42.558, 48.856, 58.183, 70.308, 84.574, 100.0],
+      [38.505, 38.701, 40.038, 43.481, 49.678, 58.855, 70.785, 84.822, 100.0],
+      [39.52, 39.713, 41.027, 44.414, 50.509, 59.534, 71.267, 85.073, 100.0],
+      [40.545, 40.735, 42.027, 45.356, 51.347, 60.22, 71.754, 85.326, 100.0],
+      [41.58, 41.766, 43.036, 46.307, 52.194, 60.912, 72.246, 85.581, 100.0],
+      [42.625, 42.808, 44.055, 47.268, 53.049, 61.612, 72.742, 85.839, 100.0],
+      [43.68, 43.86, 45.084, 48.237, 53.913, 62.317, 73.244, 86.1, 100.0],
+      [44.745, 44.921, 46.122, 49.216, 54.784, 63.03, 73.75, 86.362, 100.0],
+      [45.82, 45.993, 47.17, 50.204, 55.664, 63.749, 74.26, 86.628, 100.0],
+      [46.905, 47.074, 48.228, 51.201, 56.552, 64.475, 74.776, 86.896, 100.0],
+      [48.0, 48.166, 49.296, 52.208, 57.448, 65.208, 75.296, 87.166, 100.0],
+      [49.105, 49.267, 50.373, 53.223, 58.352, 65.947, 75.821, 87.439, 100.0],
+      [50.22, 50.379, 51.461, 54.248, 59.265, 66.693, 76.351, 87.714, 100.0],
+      [51.345, 51.5, 52.558, 55.282, 60.185, 67.446, 76.885, 87.991, 100.0],
+      [52.48, 52.631, 53.664, 56.325, 61.114, 68.205, 77.424, 88.271, 100.0],
+      [53.625, 53.773, 54.781, 57.378, 62.051, 68.971, 77.968, 88.554, 100.0],
+      [54.78, 54.924, 55.907, 58.439, 62.996, 69.744, 78.517, 88.839, 100.0],
+      [55.945, 56.085, 57.043, 59.51, 63.949, 70.524, 79.07, 89.127, 100.0],
+      [57.12, 57.257, 58.189, 60.59, 64.911, 71.31, 79.629, 89.417, 100.0],
+      [58.305, 58.438, 59.344, 61.679, 65.881, 72.103, 80.192, 89.709, 100.0],
+      [59.5, 59.629, 60.509, 62.777, 66.858, 72.902, 80.759, 90.004, 100.0],
+      [60.705, 60.83, 61.684, 63.885, 67.845, 73.709, 81.332, 90.302, 100.0],
+      [61.92, 62.041, 62.869, 65.001, 68.839, 74.521, 81.909, 90.601, 100.0],
+      [63.145, 63.262, 64.063, 66.127, 69.841, 75.341, 82.491, 90.904, 100.0],
+      [64.38, 64.494, 65.268, 67.262, 70.852, 76.167, 83.078, 91.209, 100.0],
+      [65.625, 65.735, 66.482, 68.407, 71.871, 77.0, 83.669, 91.516, 100.0],
+      [66.88, 66.986, 67.705, 69.56, 72.898, 77.84, 84.265, 91.826, 100.0],
+      [68.145, 68.247, 68.939, 70.723, 73.933, 78.686, 84.866, 92.138, 100.0],
+      [69.42, 69.517, 70.182, 71.895, 74.976, 79.54, 85.472, 92.452, 100.0],
+      [70.705, 70.798, 71.435, 73.076, 76.028, 80.399, 86.083, 92.77, 100.0],
+      [72.0, 72.089, 72.698, 74.266, 77.087, 81.266, 86.698, 93.089, 100.0],
+      [73.305, 73.39, 73.97, 75.465, 78.155, 82.139, 87.318, 93.411, 100.0],
+      [74.62, 74.701, 75.252, 76.674, 79.231, 83.019, 87.942, 93.736, 100.0],
+      [75.945, 76.022, 76.544, 77.892, 80.316, 83.905, 88.572, 94.063, 100.0],
+      [77.28, 77.352, 77.846, 79.119, 81.408, 84.799, 89.206, 94.392, 100.0],
+      [78.625, 78.693, 79.158, 80.355, 82.509, 85.698, 89.845, 94.724, 100.0],
+      [79.98, 80.044, 80.479, 81.6, 83.617, 86.605, 90.489, 95.059, 100.0],
+      [81.345, 81.404, 81.81, 82.855, 84.734, 87.518, 91.137, 95.396, 100.0],
+      [82.72, 82.775, 83.151, 84.118, 85.86, 88.438, 91.791, 95.735, 100.0],
+      [84.105, 84.156, 84.501, 85.391, 86.993, 89.365, 92.449, 96.077, 100.0],
+      [85.5, 85.546, 85.861, 86.673, 88.135, 90.298, 93.111, 96.421, 100.0],
+      [86.905, 86.947, 87.231, 87.965, 89.284, 91.238, 93.779, 96.768, 100.0],
+      [88.32, 88.357, 88.611, 89.265, 90.442, 92.185, 94.451, 97.117, 100.0],
+      [89.745, 89.778, 90.001, 90.575, 91.608, 93.139, 95.128, 97.469, 100.0],
+      [91.18, 91.208, 91.4, 91.894, 92.783, 94.099, 95.81, 97.823, 100.0],
+      [92.625, 92.649, 92.809, 93.222, 93.965, 95.066, 96.496, 98.18, 100.0],
+      [94.08, 94.099, 94.228, 94.559, 95.156, 96.039, 97.188, 98.539, 100.0],
+      [95.545, 95.559, 95.656, 95.905, 96.354, 97.019, 97.884, 98.9, 100.0],
+      [97.02, 97.03, 97.094, 97.261, 97.561, 98.006, 98.584, 99.265, 100.0],
+      [98.505, 98.51, 98.542, 98.626, 98.777, 99.0, 99.29, 99.631, 100.0],
+      [100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0, 100.0]
+    ];
+    var GRADE_LABELS = ['1 (Óptimo)', '1.5 (Muy bueno)', '2 (Bueno)', '2.5 (Intermedio)', '3 (Regular)', '3.5 (Deficiente)', '4 (Malo)', '4.5 (Muy malo)', '5 (Demolición)'];
+
+    // ---------- CUESTIONARIO INTERACTIVO ----------
+    var questions = [
+        {
+            text: '¿Cuál es el verdadero fundamento geométrico y matemático que el ingeniero alemán Erich Heideck utilizó en su obra original de 1935 para definir los porcentajes de deducción por estado de conservación (del estado 1 al 5)?',
+            options: [
+                'Una parábola de segundo grado para el castigo lineal de la edad',
+                'Las abscisas de una curva cicloide calculadas a partir de la trayectoria de una circunferencia generatriz',
+                'Una función polinómica empírica ajustada por regresión estadística de mercado',
+                'Una distribución logarítmica para modelar el desgaste acelerado inicial'
+            ],
+            correct: 1,
+            explain: 'Heideck demostró en su manual original que los factores cualitativos de conservación de las construcciones no eran asignaciones arbitrarias, sino que se correspondían con las coordenadas horizontales de una curva cicloide no parametrizada.'
+        },
+        {
+            text: 'Al aplicar rigurosamente la ecuación de la cicloide exacta para el estado de conservación "Bueno" (nota 2.0), ¿cuál es el coeficiente de castigo real frente al histórico de 2.52% impreso en las tablas tradicionales y adoptado en el Anexo Técnico de la Resolución IGAC 0941 de 2026?',
+            options: ['2.49%', '2.52%', '8.09%', '0.32%'],
+            correct: 0,
+            explain: 'El recálculo informático preciso de la cicloide para un ángulo de 45° arroja un coeficiente real de 2.49%. El uso del histórico redondeado de 2.52% genera una sutil distorsión que afecta la precisión del valor depreciado final.'
+        },
+        {
+            text: 'De acuerdo con la norma iberoamericana de referencia ABNT NBR 14653-2, ¿qué factor de ajuste crítico al mercado se incluye en el método evolutivo y es omitido en la fórmula del costo comercial (VC = [CT − D] + VT) de la Resolución IGAC 0941 de 2026?',
+            options: [
+                'El Factor de Comercialización (FC)',
+                'El Factor de Influencia de Fondo (Fp)',
+                'El Coeficiente de Conservación de Heideck (E)',
+                'El valor de salvamento o residual de la estructura'
+            ],
+            correct: 0,
+            explain: 'La norma brasileña NBR 14653-2 establece que el valor del inmueble (VI) debe incorporar de forma multiplicativa un Factor de Comercialización (FC) para absorber la dinámica real de oferta y demanda (VI = [VT + CB] · FC). Al omitirlo, la fórmula del IGAC calcula un costo físico estático sin correlación directa con el mercado transaccional.'
+        },
+        {
+            text: 'La derogada Resolución IGAC 620 de 2008 atribuía las ecuaciones de depreciación polinómica a unos supuestos autores llamados "Fitto y Corvini". ¿Cuál es el origen real de estas tablas en Latinoamérica?',
+            options: [
+                'Eran matemáticos de la escuela de tasación de Roma de principios del siglo XX',
+                'Una deformación ortográfica histórica de los apellidos del arquitecto Raúl Fitte y el agrimensor Ángel Cervini',
+                'Un seudónimo utilizado por los redactores técnicos de las lonjas colombianas',
+                'Autores alemanes contemporáneos que adaptaron el modelo de Ross'
+            ],
+            correct: 1,
+            explain: 'En 1939, el arquitecto Raúl Fitte y el agrimensor Ángel Cervini publicaron en Argentina un compendio de normas de tasación urbana para el Banco Hipotecario Nacional donde reprodujeron la Tabla 51 de Heideck. Con el tiempo, la transcripción informal deformó sus nombres hasta inventar a los ficticios "Fitto y Corvini" en normativas de carácter legal.'
+        },
+        {
+            text: 'En la Tabla 2 de "Vidas útiles de referencia" del IGAC, ¿qué vida útil en años se preestablece para las edificaciones clasificadas dentro de la categoría de "Vida Larga" (como las estructuras porticadas de concreto o mampostería reforzada)?',
+            options: ['30 años', '50 años', '70 años', '100 años'],
+            correct: 2,
+            explain: 'El Anexo Técnico de la Resolución 0941 de 2026 clasifica las estructuras de concreto porticado o mampostería reforzada bajo la norma NSR en la categoría de "Vida Larga", asignándoles una vida útil teórica de 70 años.'
+        },
+        {
+            text: '¿Qué discrepancia técnica presenta la metodología del IGAC al adaptar el modelo Ross-Heideck de forma homogénea para la valoración de Maquinaria y Equipos industriales?',
+            options: [
+                'Las máquinas no deben depreciarse bajo ningún criterio físico',
+                'Ignora que Erich Heideck diseñó un método independiente para maquinaria basado en curvas de intensidad de uso y horas de trabajo diario (Tablas 55, 56 y 57)',
+                'Elimina el uso de la depreciación por línea recta exigido por las normas internacionales',
+                'Obliga a calcular la depreciación sin considerar un valor de salvamento o residuo'
+            ],
+            correct: 1,
+            explain: 'Mientras que la Resolución 0941 de 2026 aplica una tabla de conservación simplificada basada en el modelo urbano, Erich Heideck (1935) demostró en su manual original que las máquinas no se desgastan como los edificios, planteando un método por separado que incluye curvas de desgaste por nivel de exigencia laboral (Tabla 55) y factores multiplicadores por horas diarias de operación (Tabla 57).'
+        },
+        {
+            text: '¿Qué error tipográfico histórico de magnitud (+900% de desviación) se perpetúa en las tablas de conservación tradicionales y es recalculado con rigor digital en la cicloide de Heideck para el estado "Muy Bueno" (1.5)?',
+            options: [
+                'El coeficiente se reduce a 0.00% por carecer de desgaste físico',
+                'El coeficiente original impreso de 0.032% pasa a ser teórica y matemáticamente 0.32% en la cicloide precisa',
+                'El coeficiente de depreciación aumenta drásticamente hasta alcanzar un 8.09%',
+                'No existe desviación técnica alguna en ese estado de conservación'
+            ],
+            correct: 1,
+            explain: 'El estado 1.5 de la tabla original impresa de Heideck arrastra una desviación tipográfica del 0.032%. Al calcular de manera analítica el punto cicloidal para un ángulo de 22.5° se demuestra que el valor exacto es del 0.32%, revelando un desfase masivo de orden de magnitud.'
+        },
+        {
+            text: '¿Cuáles son las imprecisiones e incoherencias históricas que presenta la bibliografía oficial del Anexo Técnico de la Resolución IGAC 0941 de 2026 respecto a Ross y Heideck?',
+            options: [
+                'Confunde a F. W. Ross con Erich Heideck, asumiendo que eran socios de investigación',
+                'Cita a un inexistente "Ross, H. E. (1915)" y fecha la obra original de Heideck en "1923" en lugar de "1935"',
+                'Atribuye la invención de la curva cicloide a ingenieros colombianos en 2008',
+                'Afirma que las obras originales de valoración fueron escritas en portugués y no en alemán'
+            ],
+            correct: 1,
+            explain: 'La resolución cita a un supuesto "Ross, H. E. (1915)" cuando el autor original de la directriz parabólica de edad es F. W. Ross. Además, data la obra clave de Heideck en 1923, cuando la publicación real editada por Springer-Verlag es de 1935, lo que impide la correcta trazabilidad bibliográfica de las normas técnicas.'
+        },
+        {
+            text: 'En la matemática de valoración, ¿cómo se compone correctamente la ecuación unificada Ross-Heideck para estimar el factor de depreciación acumulada final (δ) de una construcción?',
+            options: [
+                'δ = α + c (Suma directa de antigüedad y conservación)',
+                'δ = (1 − α) · c + α (El estado de conservación castiga la vida remanente de Ross)',
+                'δ = α · c (Multiplicación pura de coeficientes de degradación)',
+                'δ = (α + c) / 2 (Promedio simple de variables físicas)'
+            ],
+            correct: 1,
+            explain: 'El modelo asume lógicamente que el castigo adicional por estado de conservación (c) debe aplicarse únicamente sobre la fracción de valor que aún sobrevive tras descontar el factor de antigüedad de Ross (1 − α). De este modo, la fórmula unificada de integración resulta en: δ = (1 − α) · c + α.'
+        },
+        {
+            text: 'Según la Resolución IGAC 0941 de 2026, ¿en qué circunstancia metodológica específica es procedente estimar y aplicar el factor de Vida Útil Prolongada (VUP) sobre una edificación?',
+            options: [
+                'En todos los predios catalogados estrictamente como Bienes de Interés Cultural (BIC)',
+                'Cuando el inmueble ha superado o se encuentra próximo a agotar (al menos al 90%) su vida útil de referencia, habiendo recibido mantenimientos mayores comprobables',
+                'Cuando el tasador no puede ingresar al predio y realiza una estimación indirecta',
+                'Únicamente en edificaciones destinadas a demolición o ruina estructural'
+            ],
+            correct: 1,
+            explain: 'La VUP se calcula sumando la edad del inmueble y la vida útil remanente calculada bajo el modelo de Heideck. Es aplicable solo si la construcción está próxima a expirar su vida útil teórica (umbral del 90%) y se evidencia que ha recibido remodelaciones o reparaciones significativas que extendieron su vida remanente.'
+        }
+    ];
+
+    var current = 0;
+    var answers = new Array(questions.length).fill(null);
+    var answered = false;
+    var quizContainer = document.getElementById('quizContainer');
+
+    function renderQuestion() {
+        answered = false;
+        var q = questions[current];
+        var progressPct = Math.round((current / questions.length) * 100);
+
+        var optionsHtml = q.options.map(function (opt, i) {
+            return '<label class="option-item" data-index="' + i + '">' +
+                '<input type="radio" name="quizOption" value="' + i + '">' + opt + '</label>';
+        }).join('');
+
+        quizContainer.innerHTML =
+            '<div class="quiz-header">' +
+                '<span style="font-weight:bold; color:var(--accent);">Pregunta ' + (current + 1) + ' de ' + questions.length + '</span>' +
+                '<div class="quiz-progress"><div class="quiz-progress-bar" style="width:' + progressPct + '%"></div></div>' +
+            '</div>' +
+            '<div class="question-box"><h3>' + q.text + '</h3>' + optionsHtml +
+                '<div class="feedback-msg" id="feedbackMsg"></div></div>' +
+            '<div class="quiz-footer">' +
+                '<button class="btn-secondary" id="skipBtn" type="button">Omitir</button>' +
+                '<button class="btn" id="nextBtn" type="button" disabled>' + (current === questions.length - 1 ? 'Ver resultado' : 'Siguiente →') + '</button>' +
+            '</div>';
+
+        var optionEls = quizContainer.querySelectorAll('.option-item');
+        optionEls.forEach(function (el) {
+            el.addEventListener('click', function () {
+                if (answered) return;
+                optionEls.forEach(function (o) { o.classList.remove('selected'); });
+                el.classList.add('selected');
+                el.querySelector('input').checked = true;
+                document.getElementById('nextBtn').disabled = false;
+            });
+        });
+
+        document.getElementById('nextBtn').addEventListener('click', function () {
+            var selected = quizContainer.querySelector('input[name="quizOption"]:checked');
+            if (!selected) return;
+            var idx = parseInt(selected.value, 10);
+            answers[current] = idx;
+            showFeedback(idx);
+        });
+
+        document.getElementById('skipBtn').addEventListener('click', function () {
+            answers[current] = null;
+            goToNext();
+        });
+    }
+
+    function showFeedback(selectedIdx) {
+        answered = true;
+        var q = questions[current];
+        var optionEls = quizContainer.querySelectorAll('.option-item');
+        optionEls.forEach(function (el) {
+            var i = parseInt(el.getAttribute('data-index'), 10);
+            if (i === q.correct) el.classList.add('correct');
+            else if (i === selectedIdx) el.classList.add('incorrect');
+        });
+
+        var fb = document.getElementById('feedbackMsg');
+        var isCorrect = selectedIdx === q.correct;
+        fb.className = 'feedback-msg ' + (isCorrect ? 'correct' : 'incorrect');
+        fb.textContent = (isCorrect ? '✓ Correcto. ' : '✗ Incorrecto. ') + q.explain;
+
+        var nextBtn = document.getElementById('nextBtn');
+        var skipBtn = document.getElementById('skipBtn');
+        skipBtn.style.display = 'none';
+        nextBtn.disabled = false;
+        nextBtn.textContent = current === questions.length - 1 ? 'Ver resultado' : 'Siguiente pregunta →';
+        nextBtn.onclick = goToNext;
+    }
+
+    function goToNext() {
+        if (current < questions.length - 1) {
+            current++;
+            renderQuestion();
+        } else {
+            renderResults();
+        }
+    }
+
+    function renderResults() {
+        var score = answers.reduce(function (acc, ans, i) {
+            return acc + (ans === questions[i].correct ? 1 : 0);
+        }, 0);
+
+        quizContainer.innerHTML =
+            '<div class="results-box">' +
+                '<h3 style="color:var(--primary);">Resultado del Cuestionario</h3>' +
+                '<div class="score">' + score + ' / ' + questions.length + '</div>' +
+                '<p class="result-label">Respuestas correctas sobre precisión metodológica Ross-Heideck.</p>' +
+                '<button class="btn" id="restartBtn" type="button">Repetir Cuestionario</button>' +
+            '</div>';
+
+        document.getElementById('restartBtn').addEventListener('click', function () {
+            current = 0;
+            answers = new Array(questions.length).fill(null);
+            renderQuestion();
+        });
+    }
+
+    renderQuestion();
+
+    // ---------- ANIMACIÓN DE LA CICLOIDE ----------
+    var circle = document.getElementById('rollingCircle');
+    var point = document.getElementById('tracingPoint');
+    var radiusLine = document.getElementById('radiusLine');
+    var trace = document.getElementById('cycloidTrace');
+    var toggleBtn = document.getElementById('cycloidToggle');
+    var resetBtn = document.getElementById('cycloidReset');
+
+    var r = 20, baseline = 140, x0 = 30, maxX = 380, t = 0, speed = 0.02, playing = true, tracePoints = [];
+
+    function cycloidStep() {
+        var cx = x0 + r * t;
+        if (cx > maxX) { t = 0; tracePoints = []; cx = x0; }
+        var cy = baseline - r;
+        var px = x0 + r * (t - Math.sin(t));
+        var py = baseline - r * (1 - Math.cos(t));
+
+        circle.setAttribute('cx', cx);
+        circle.setAttribute('cy', cy);
+        point.setAttribute('cx', px);
+        point.setAttribute('cy', py);
+        radiusLine.setAttribute('x1', cx);
+        radiusLine.setAttribute('y1', cy);
+        radiusLine.setAttribute('x2', px);
+        radiusLine.setAttribute('y2', py);
+
+        tracePoints.push(px + ',' + py);
+        trace.setAttribute('d', 'M' + tracePoints.join(' L'));
+
+        if (playing) t += speed;
+    }
+
+    cycloidStep();
+    setInterval(cycloidStep, 30);
+
+    toggleBtn.addEventListener('click', function () {
+        playing = !playing;
+        toggleBtn.textContent = playing ? 'Pausar' : 'Reanudar';
+    });
+
+    resetBtn.addEventListener('click', function () {
+        t = 0; tracePoints = []; playing = true;
+        toggleBtn.textContent = 'Pausar';
+    });
+
+    // ---------- CALCULADORA TABLA 51 ----------
+    var calcAge = document.getElementById('calcAge');
+    var calcAgeValue = document.getElementById('calcAgeValue');
+    var calcGrade = document.getElementById('calcGrade');
+    var calcResultPct = document.getElementById('calcResultPct');
+    var calcResultLabel = document.getElementById('calcResultLabel');
+
+    function updateCalc() {
+        var age = parseInt(calcAge.value, 10);
+        var gradeIdx = parseInt(calcGrade.value, 10);
+        calcAgeValue.textContent = age + ' %';
+        var val = TABLA51[age][gradeIdx];
+        calcResultPct.textContent = val.toFixed(3).replace('.', ',') + ' %';
+        calcResultLabel.textContent = 'Reducción total de valor · Edad ' + age + '% · Grado ' + GRADE_LABELS[gradeIdx];
+    }
+
+    calcAge.addEventListener('input', updateCalc);
+    calcGrade.addEventListener('change', updateCalc);
+    updateCalc();
+})();
+</script>
+
+</body>
+</html>
